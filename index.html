@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetaSuara, prototipe untuk BASAibu</title>
+<style>
+:root{--bg:#0f172a;--card:#ffffff;--ink:#172033;--mut:#64748b;--acc:#0f766e;--acc2:#f59e0b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:var(--ink)}
+header{background:linear-gradient(120deg,#0f172a,#134e4a);color:#fff;padding:34px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+h1{margin:0;font-size:42px;letter-spacing:-.03em}h1 span{color:#5eead4}
+.sub{max-width:820px;color:#cbd5e1;line-height:1.6}
+.badge{display:inline-block;background:#f59e0b;color:#111827;font-weight:700;border-radius:999px;padding:5px 11px;font-size:12px}
+main{padding:22px 0 44px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+.stat b{font-size:30px;display:block}.stat small{color:var(--mut)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select,button{font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff}
+button{background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer;font-weight:700}
+button.alt{background:#fff;color:var(--acc)}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{cursor:pointer;transition:.15s}.card:hover{transform:translateY(-2px);border-color:#99f6e4}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:#ccfbf1;color:#115e59;margin:0 4px 6px 0}
+.tag.lang{background:#fef3c7;color:#92400e}.tag.review{background:#fee2e2;color:#991b1b}
+.card h3{margin:4px 0 8px;font-size:17px}.card p{color:var(--mut);line-height:1.5;font-size:14px}
+.bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#f59e0b)}
+.cluster{margin:13px 0}.cluster div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.detail h2{margin-top:0}.orig{background:#f8fafc;border-left:4px solid var(--acc2);padding:12px;border-radius:8px;line-height:1.6}
+.note{font-size:13px;color:var(--mut);line-height:1.6}
+footer{color:var(--mut);font-size:13px;padding:24px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.layout,.cards{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">PROTOTIPE DEMO, DATA SINTETIS</span>
+<h1>Peta<span>Suara</span></h1>
+<p class="sub">Alat terbuka untuk membantu komunitas BASAibu membaca banyak proposal kebijakan anak muda lintas bahasa daerah, melihat prioritas bersama, dan tetap menjaga teks asli penulis sebagai sumber utama. Dirancang untuk dipasang sebagai ekstensi MediaWiki, bukan mengganti platform komunitas.</p>
+</div></header>
+<main class="wrap">
+<section class="grid" id="stats"></section>
+<div class="controls">
+<input id="q" type="search" placeholder="Cari kata, daerah, atau isu" style="flex:1;min-width:220px">
+<select id="theme"><option value="">Semua tema</option></select>
+<select id="lang"><option value="">Semua bahasa</option></select>
+<button id="exportBtn">Unduh ringkasan JSON</button>
+<button class="alt" id="resetBtn">Reset</button>
+</div>
+<div class="layout">
+<section>
+<div class="cards" id="cards"></div>
+</section>
+<aside>
+<div class="panel">
+<h2>Prioritas bersama</h2>
+<p class="note">Klaster dihitung dari tema dan kata kunci yang diverifikasi manusia. Skor bukan peringkat kualitas, hanya sinyal pola untuk dibaca staf dan juri.</p>
+<div id="clusters"></div>
+</div>
+<div class="panel detail" id="detail" style="margin-top:16px"></div>
+<div class="panel" style="margin-top:16px">
+<h2>Rencana integrasi MediaWiki</h2>
+<ol class="note">
+<li>Baca halaman proposal lewat MediaWiki API, tanpa mengubah teks asli.</li>
+<li>Simpan label tema, bahasa, dan glosarium sebagai data terbuka yang bisa dikoreksi komunitas.</li>
+<li>Tampilkan ringkasan bahasa Indonesia sederhana di samping teks asli, selalu dengan tautan sumber.</li>
+<li>Tandai hasil mesin yang belum ditinjau manusia, jangan tampilkan sebagai fakta.</li>
+<li>Ekspor peta prioritas untuk staf dan juri dalam JSON dan CSV.</li>
+</ol>
+</div>
+</aside>
+</div>
+</main>
+<footer class="wrap">PetaSuara prototipe awal, 15 Desember 2026. Semua proposal di halaman ini data sintetis untuk demo, bukan data BASAibu. Lisensi yang direncanakan: MIT untuk kode, CC BY untuk dokumentasi.</footer>
+<script>
+const DATA=[
+{id:1,title:"Transportasi aman untuk pelajar",region:"Jawa Timur",lang:"Indonesia",theme:"Transportasi",text:"Bus sekolah yang aman dan terjadwal membantu pelajar desa sampai tepat waktu tanpa biaya besar.",summary:"Pelajar membutuhkan bus sekolah aman, terjadwal, dan terjangkau.",keywords:["bus","pelajar","aman"],review:false},
+{id:2,title:"Banyu resik kanggo sekolah",region:"Jawa Tengah",lang:"Jawa",theme:"Air bersih",text:"Sekolah butuh banyu resik saben dina supaya siswa ora kerep lara.",summary:"Sekolah membutuhkan air bersih setiap hari agar siswa tidak sering sakit.",keywords:["air","sekolah","kesehatan"],review:true},
+{id:3,title:"Internet desa untuk belajar",region:"Nusa Tenggara Timur",lang:"Indonesia",theme:"Internet",text:"Sinyal internet yang stabil di balai desa membuat siswa bisa belajar dan mengirim tugas.",summary:"Internet stabil di ruang publik desa mendukung belajar siswa.",keywords:["internet","desa","belajar"],review:false},
+{id:4,title:"Cai bersih di sakola",region:"Jawa Barat",lang:"Sunda",theme:"Air bersih",text:"Sakola peryogi cai bersih unggal dinten pikeun nginum jeung kabersihan.",summary:"Sekolah memerlukan air bersih harian untuk minum dan kebersihan.",keywords:["air","sekolah","kebersihan"],review:true},
+{id:5,title:"Harga pupuk yang adil",region:"Sumatera Barat",lang:"Minangkabau",theme:"Pertanian",text:"Petani mudo paralu harago pupuk nan jaleh supayo hasil panen indak habih dek biaya.",summary:"Petani muda membutuhkan harga pupuk yang transparan dan adil.",keywords:["pupuk","petani","harga"],review:true},
+{id:6,title:"Perpustakaan keliling kampung",region:"Sulawesi Selatan",lang:"Indonesia",theme:"Pendidikan",text:"Perpustakaan keliling membawa buku bahasa daerah dan buku pelajaran ke kampung yang jauh.",summary:"Perpustakaan keliling memperluas akses buku, termasuk bahasa daerah.",keywords:["buku","bahasa daerah","kampung"],review:false},
+{id:7,title:"Lampu jalan menuju sekolah",region:"Kalimantan Barat",lang:"Indonesia",theme:"Transportasi",text:"Jalan gelap menuju sekolah membuat siswa takut berangkat pagi, lampu jalan adalah kebutuhan dasar.",summary:"Penerangan jalan meningkatkan rasa aman siswa.",keywords:["lampu","jalan","aman"],review:false},
+{id:8,title:"Klinik muda tanpa stigma",region:"DKI Jakarta",lang:"Indonesia",theme:"Kesehatan",text:"Layanan kesehatan mental untuk anak muda harus rahasia, murah, dan tanpa stigma.",summary:"Anak muda membutuhkan layanan kesehatan mental yang rahasia dan terjangkau.",keywords:["kesehatan mental","rahasia","muda"],review:false},
+{id:9,title:"Sampah pasar jadi kompos",region:"Bali",lang:"Indonesia",theme:"Lingkungan",text:"Sampah organik pasar bisa diolah pemuda menjadi kompos untuk petani sekitar.",summary:"Pengolahan sampah pasar menjadi kompos memberi nilai ekonomi lokal.",keywords:["sampah","kompos","pemuda"],review:false},
+{id:10,title:"Air bersih untuk pesantren dan sekolah",region:"Aceh",lang:"Indonesia",theme:"Air bersih",text:"Filter air bersama menurunkan biaya air bersih untuk sekolah dan warga sekitar.",summary:"Filter air bersama menekan biaya dan memperluas akses air bersih.",keywords:["air","filter","sekolah"],review:false},
+{id:11,title:"Kelas coding bahasa ibu",region:"Papua",lang:"Indonesia",theme:"Internet",text:"Materi coding dalam bahasa yang dipahami siswa membuat teknologi terasa milik semua.",summary:"Materi teknologi berbahasa lokal menurunkan hambatan belajar.",keywords:["coding","bahasa","siswa"],review:false},
+{id:12,title:"Pasar tani digital desa",region:"Sulawesi Utara",lang:"Indonesia",theme:"Pertanian",text:"Katalog digital sederhana membantu petani menjual hasil panen tanpa perantara yang menekan harga.",summary:"Katalog digital membantu petani mendapat harga lebih adil.",keywords:["petani","digital","harga"],review:false}
+];
+const $=id=>document.getElementById(id);
+const uniq=k=>[...new Set(DATA.map(d=>d[k]))].sort();
+uniq("theme").forEach(v=>$("theme").insertAdjacentHTML("beforeend",`<option>${v}</option>`));
+uniq("lang").forEach(v=>$("lang").insertAdjacentHTML("beforeend",`<option>${v}</option>`));
+function filtered(){
+ const q=$("q").value.toLowerCase(),t=$("theme").value,l=$("lang").value;
+ return DATA.filter(d=>(!t||d.theme===t)&&(!l||d.lang===l)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+}
+function render(){
+ const rows=filtered();
+ $("stats").innerHTML=[
+  [rows.length,"proposal tampil"],[uniq("lang").length,"bahasa dalam demo"],
+  [uniq("theme").length,"tema prioritas"],[rows.filter(d=>d.review).length,"perlu tinjauan manusia"]
+ ].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join("");
+ $("cards").innerHTML=rows.map(d=>`<article class="card" onclick="show(${d.id})">
+  <span class="tag">${d.theme}</span><span class="tag lang">${d.lang}</span>${d.review?'<span class="tag review">tinjau manusia</span>':''}
+  <h3>${d.title}</h3><p>${d.summary}</p><small>${d.region}</small></article>`).join("")||"<p>Tidak ada hasil.</p>";
+ const counts={};rows.forEach(d=>counts[d.theme]=(counts[d.theme]||0)+1);
+ const max=Math.max(1,...Object.values(counts));
+ $("clusters").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+  `<div class="cluster"><div><span>${k}</span><b>${v}</b></div><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join("");
+ if(rows[0])show(rows[0].id);
+}
+function show(id){
+ const d=DATA.find(x=>x.id===id);if(!d)return;
+ $("detail").innerHTML=`<h2>${d.title}</h2>
+ <span class="tag">${d.theme}</span><span class="tag lang">${d.lang}</span>
+ <p class="note">${d.region}. Teks asli selalu ditampilkan lebih dulu.</p>
+ <div class="orig">${d.text}</div>
+ <h3>Ringkasan bahasa Indonesia sederhana</h3><p>${d.summary}</p>
+ <h3>Kata kunci terverifikasi</h3><p>${d.keywords.map(k=>`<span class="tag">${k}</span>`).join("")}</p>
+ <p class="note">${d.review?"Status: ringkasan mesin belum ditinjau penutur bahasa. Jangan dipakai juri sebelum dikoreksi manusia.":"Status: contoh label yang sudah ditinjau manusia dalam demo."}</p>`;
+}
+["q","theme","lang"].forEach(id=>$(id).addEventListener("input",render));
+$("resetBtn").onclick=()=>{$("q").value="";$("theme").value="";$("lang").value="";render()};
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify({generated:"2026-12-15",synthetic_demo:true,proposals:filtered()},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="petasuara-ringkasan.json";a.click();URL.revokeObjectURL(a.href);
+};
+render();
+</script>
+</body>
+</html>
